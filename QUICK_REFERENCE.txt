@@ -1,0 +1,81 @@
+╔════════════════════════════════════════════════════════════════════╗
+║              PRESENTATION QUICK REFERENCE CARD                     ║
+╚════════════════════════════════════════════════════════════════════╝
+
+📋 WHAT TO SHOW (In Order):
+═══════════════════════════════════════════════════════════════════════
+
+1️⃣  DIAGRAM.txt
+   → Show visual explanation of window sliding
+   → Command: cat DIAGRAM.txt
+
+2️⃣  CORE CODE (gbn.c lines 251-271)
+   → Show the algorithm implementation
+   → Command: sed -n '251,271p' gbn.c
+
+3️⃣  LIVE DEMO
+   → Demonstrate actual file transfer
+   → Command: ./DEMO.sh
+
+4️⃣  VISUAL ANIMATION
+   → Show animated window sliding
+   → Command: ./visual_demo.sh
+
+
+⏱️ TIMING:
+═══════════════════════════════════════════════════════════════════════
+Total: 5 minutes
+- Intro + Diagram: 1 min
+- Code walkthrough: 1 min
+- Live demo: 2 min
+- Animation + Q&A: 1 min
+
+
+🎤 KEY PHRASES TO SAY:
+═══════════════════════════════════════════════════════════════════════
+✓ "Sliding window allows sending MULTIPLE packets without waiting"
+✓ "Window SLIDES forward when ACKs arrive"
+✓ "Uses system calls: sendto() and recvfrom()"
+✓ "Timeout triggers retransmission - Go Back N"
+✓ "More efficient than stop-and-wait"
+
+
+❓ EXPECTED QUESTIONS & ANSWERS:
+═══════════════════════════════════════════════════════════════════════
+
+Q: What is sliding window?
+A: Sending multiple packets before waiting for ACK. Window slides 
+   forward as ACKs arrive.
+
+Q: What happens on timeout?
+A: We go back to first unACKed packet and resend. That's Go-Back-N.
+
+Q: Window size?
+A: In this implementation: starts at 1, grows to 2. Configurable to 256.
+
+Q: Are you using system calls?
+A: Yes sir! sendto() and recvfrom() are POSIX system calls.
+
+Q: Why not Cisco Packet Tracer?
+A: Cisco is for network simulation. This is protocol implementation 
+   requiring C code.
+
+Q: Better than stop-and-wait?
+A: Yes! Sends multiple packets = better network utilization.
+
+
+🔧 IF SOMETHING GOES WRONG:
+═══════════════════════════════════════════════════════════════════════
+1. Rebuild: make clean && make
+2. Kill stuck receiver: pkill receiver
+3. Change port: Use 8001 instead of 8000
+
+
+✅ FINAL CHECKLIST:
+═══════════════════════════════════════════════════════════════════════
+Before presentation:
+[ ] Test DEMO.sh
+[ ] Test visual_demo.sh
+[ ] Open DIAGRAM.txt
+[ ] Know gbn.c lines 251-271
+[ ] Practice saying "window slides forward"

@@ -11,7 +11,7 @@
 #define DBG_ERROR(M, ...) \
     dbg_log_print(__FILE__, __LINE__, "[ERROR]: %s. " M, STR_ERROR(), ##__VA_ARGS__)
 #define DBG_PRINT(...) \
-    /*dbg_log_print(__FILE__, __LINE__, ##__VA_ARGS__)*/
+    dbg_log_print(__FILE__, __LINE__, ##__VA_ARGS__)
 
 extern char module_name[200];
 

@@ -1,0 +1,109 @@
+╔════════════════════════════════════════════════════════════════════╗
+║           SLIDING WINDOW PROTOCOL - VISUAL DIAGRAM                 ║
+╚════════════════════════════════════════════════════════════════════╝
+
+CONCEPT: Send multiple packets WITHOUT waiting for each ACK
+═══════════════════════════════════════════════════════════════════════
+
+TIME 0: Initial State (Window Size = 4)
+────────────────────────────────────────
+
+Packets to Send:  [0] [1] [2] [3] [4] [5] [6] [7] [8] [9]
+                   ▲───────────────▲
+                   │   Window (4)  │
+                  base=0        next=3
+
+ACTION: Send packets 0, 1, 2, 3  →→→→  [Network]
+
+
+TIME 1: After ACK(0) arrives
+─────────────────────────────
+
+Packets:  [✓0] [1] [2] [3] [4] [5] [6] [7] [8] [9]
+               ▲───────────────▲
+               │   Window (4)  │    ← Window SLID forward!
+              base=1        next=4
+
+ACTION: Can now send packet 4  →  [Network]
+
+
+TIME 2: After ACK(1) arrives
+─────────────────────────────
+
+Packets:  [✓0] [✓1] [2] [3] [4] [5] [6] [7] [8] [9]
+                    ▲───────────────▲
+                    │   Window (4)  │    ← Window SLID again!
+                   base=2        next=5
+
+ACTION: Can now send packet 5  →  [Network]
+
+
+TIME 3: TIMEOUT! (ACK(2) not received)
+───────────────────────────────────────
+
+Packets:  [✓0] [✓1] [✗2] [3] [4] [5] [6] [7] [8] [9]
+                    ▲───────────────▲
+                    │   Window (4)  │    ← Stuck! No ACK
+                   base=2
+                    ⏱ TIMEOUT!
+
+ACTION: GO BACK to packet 2 and RESEND 2, 3, 4, 5  →→→→
+
+
+TIME 4: All packets acknowledged
+─────────────────────────────────
+
+Packets:  [✓0] [✓1] [✓2] [✓3] [✓4] [✓5] [✓6] [✓7] [✓8] [✓9]
+                                                          ▲
+                                                      base=10
+✅ COMPLETE!
+
+
+╔════════════════════════════════════════════════════════════════════╗
+║                        KEY ALGORITHM                               ║
+╚════════════════════════════════════════════════════════════════════╝
+
+while (base < total_packets) {
+    
+    // STEP 1: Send packets in window
+    for (i = base; i < base + window_size; i++) {
+        send_packet(i);
+    }
+    
+    // STEP 2: Wait for ACK
+    if (receive_ack(&ack_num)) {
+        base = ack_num + 1;     ← WINDOW SLIDES FORWARD!
+    } else {
+        // TIMEOUT - resend from base
+        resend_from(base);       ← GO BACK N!
+    }
+}
+
+
+╔════════════════════════════════════════════════════════════════════╗
+║                      WHY IT'S EFFICIENT                            ║
+╚════════════════════════════════════════════════════════════════════╝
+
+STOP-AND-WAIT (Window = 1):
+───────────────────────────
+Send [0] → Wait → ACK → Send [1] → Wait → ACK → Send [2]...
+Time: ████░░░░████░░░░████░░░░  (50% network utilization)
+
+
+SLIDING WINDOW (Window = 4):
+─────────────────────────────
+Send [0][1][2][3] → Wait → ACKs → Send [4][5][6][7]...
+Time: ████████████░░████████████░░  (85% network utilization)
+
+RESULT: 70% FASTER! 🚀
+
+
+╔════════════════════════════════════════════════════════════════════╗
+║                     CORE VARIABLES                                 ║
+╚════════════════════════════════════════════════════════════════════╝
+
+• base         = First unacknowledged packet
+• window_size  = How many packets can be "in flight"
+• seq_num      = Current sequence number to send
+
+Invariant: seq_num ≤ base + window_size

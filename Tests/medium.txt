@@ -1,0 +1,6 @@
+This is a medium-sized test file to verify the Go-Back-N sliding window protocol.
+The protocol should handle packet loss, corruption, and out-of-order delivery.
+It uses a window size of 256 packets and implements timeout/retransmission.
+Let's add more data to make this file a bit larger for testing purposes.
+The sender will read this file and send it in chunks of 1024 bytes (DATALEN).
+The receiver will reconstruct the file from the received packets.
